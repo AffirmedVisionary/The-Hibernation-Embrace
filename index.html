@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cinematic Editorial Prompt Builder</title>
+  <style>
+    :root {
+      --navy: #14213d;
+      --cream: #f7f1e3;
+      --sunshine: #f4c542;
+      --sunshine-dark: #d6a91f;
+      --text: #1f1f1f;
+      --white: #ffffff;
+      --soft-border: rgba(20, 33, 61, 0.14);
+      --shadow: 0 14px 40px rgba(20, 33, 61, 0.12);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(244, 197, 66, 0.14), transparent 25%),
+        linear-gradient(180deg, #fcf8ef 0%, #f7f1e3 100%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 32px 20px 56px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, #1e2d52 100%);
+      color: var(--cream);
+      border-radius: 28px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -80px -80px auto;
+      width: 220px;
+      height: 220px;
+      background: rgba(244, 197, 66, 0.18);
+      border-radius: 50%;
+      filter: blur(10px);
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.1;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 900px;
+      color: rgba(247, 241, 227, 0.92);
+      font-size: 1rem;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 20px 0 28px;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+      font-size: 0.95rem;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: var(--cream);
+    }
+
+    .btn-accent {
+      background: var(--sunshine);
+      color: var(--navy);
+    }
+
+    .btn-light {
+      background: var(--white);
+      color: var(--navy);
+      border: 1px solid var(--soft-border);
+    }
+
+    .btn-small {
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      border-radius: 10px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 1100px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(20, 33, 61, 0.08);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .builder-panel {
+      padding: 22px;
+    }
+
+    .prompt-panel {
+      padding: 22px;
+      position: sticky;
+      top: 18px;
+    }
+
+    .section-title {
+      margin: 0 0 16px;
+      font-size: 1.25rem;
+      color: var(--navy);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .control-card {
+      background: linear-gradient(180deg, rgba(247, 241, 227, 0.9), rgba(255, 255, 255, 0.95));
+      border: 1px solid rgba(20, 33, 61, 0.08);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .control-label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 800;
+      color: var(--navy);
+      font-size: 0.95rem;
+    }
+
+    .control-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    @media (max-width: 760px) {
+      .control-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(20, 33, 61, 0.15);
+      background: var(--white);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    select:focus {
+      border-color: var(--sunshine-dark);
+      box-shadow: 0 0 0 3px rgba(244, 197, 66, 0.2);
+    }
+
+    .prompt-box {
+      min-height: 320px;
+      background: #fffdf8;
+      border: 1px solid rgba(20, 33, 61, 0.1);
+      border-radius: 18px;
+      padding: 18px;
+      white-space: pre-wrap;
+      font-size: 1rem;
+      color: #232323;
+      margin-bottom: 16px;
+    }
+
+    .prompt-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .mini-note {
+      font-size: 0.88rem;
+      color: rgba(20, 33, 61, 0.72);
+      margin-top: 8px;
+    }
+
+    .copy-feedback {
+      font-size: 0.88rem;
+      color: var(--navy);
+      min-height: 1.2em;
+      font-weight: 700;
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(244, 197, 66, 0.14);
+      color: var(--navy);
+      font-size: 0.92rem;
+    }
+
+    .tag {
+      display: inline-block;
+      background: rgba(244, 197, 66, 0.18);
+      color: var(--navy);
+      border: 1px solid rgba(20, 33, 61, 0.08);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      padding: 6px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="hero">
+      <div class="tag">Affirmed Visionary Inspired Builder</div>
+      <h1>Cinematic Editorial Prompt Builder</h1>
+      <p>
+        Build moody, fashion-led, emotionally rich image prompts with dropdown controls, one-click copy, individual randomisers, and full prompt generation.
+      </p>
+    </section>
+
+    <div class="top-actions">
+      <button class="btn btn-primary" id="randomiseAllBtn">Randomise All</button>
+      <button class="btn btn-accent" id="resetAllBtn">Reset All</button>
+      <button class="btn btn-light" id="copyPromptTopBtn">Copy Full Prompt</button>
+    </div>
+
+    <div class="layout">
+      <section class="panel builder-panel">
+        <h2 class="section-title">Prompt Controls</h2>
+        <div id="controlsContainer" class="controls-grid"></div>
+      </section>
+
+      <aside class="panel prompt-panel">
+        <h2 class="section-title">Generated Prompt</h2>
+        <div id="promptOutput" class="prompt-box"></div>
+
+        <div class="prompt-actions">
+          <button class="btn btn-primary" id="copyPromptBtn">Copy Full Prompt</button>
+          <button class="btn btn-accent" id="randomisePromptBtn">Randomise All</button>
+          <button class="btn btn-light" id="resetPromptBtn">Reset All</button>
+        </div>
+
+        <div id="copyFeedback" class="copy-feedback"></div>
+
+        <div class="footer-note">
+          Tip: the first option in every dropdown is the default reset state, so you can quickly get back to your original editorial scene.
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const variables = [
+      {
+        id: "subjectDescription",
+        label: "Subject Description",
+        defaultIndex: 0,
+        options: [
+          "Black woman with long locs and graceful posture",
+          "Black woman with braided crown and elegant stance",
+          "Black woman with natural afro and serene presence",
+          "Black woman with waist-length locs adorned with gold cuffs",
+          "Black woman with soft curls and contemplative gaze",
+          "Black woman with shaved sides and sculptural silhouette",
+          "Black woman with flowing twists and regal posture",
+          "Black woman with intricate braids and calm expression",
+          "Black woman with voluminous afro and powerful elegance",
+          "Black woman with loose curls and reflective demeanor"
+        ]
+      },
+      {
+        id: "animalCompanion",
+        label: "Animal Companion",
+        defaultIndex: 0,
+        options: [
+          "gentle winter bear",
+          "snowy white wolf",
+          "arctic fox with silver fur",
+          "majestic snow leopard",
+          "celestial frost stag with glowing antlers",
+          "spirit wolf with misty aura",
+          "crystal stag with translucent antlers",
+          "white lion with frost-tipped mane",
+          "guardian bear with ancient presence",
+          "frost dragon curled protectively nearby"
+        ]
+      },
+      {
+        id: "environmentSetting",
+        label: "Environment Setting",
+        defaultIndex: 0,
+        options: [
+          "quiet snowy forest clearing",
+          "deep pine forest blanketed in snow",
+          "frozen alpine woodland",
+          "silent winter valley surrounded by towering trees",
+          "snow-covered mountain forest path",
+          "frost-covered birch woodland",
+          "secluded forest glade in winter",
+          "icy woodland beside a frozen lake",
+          "ancient snow-draped forest sanctuary",
+          "winter woodland beneath towering evergreen trees"
+        ]
+      },
+      {
+        id: "weatherAtmosphere",
+        label: "Weather Atmosphere",
+        defaultIndex: 0,
+        options: [
+          "soft snow",
+          "delicate snowflakes",
+          "light snowfall",
+          "shimmering frost particles",
+          "misty snowfall",
+          "gentle flurries",
+          "sparkling snow dust",
+          "slow falling snow",
+          "whispering snowflakes",
+          "frozen breath and drifting frost"
+        ]
+      },
+      {
+        id: "timeOfDayLighting",
+        label: "Time of Day Lighting",
+        defaultIndex: 0,
+        options: [
+          "deep blue twilight sky",
+          "fading golden dusk light",
+          "violet twilight horizon",
+          "soft lavender evening sky",
+          "icy blue winter twilight",
+          "deep indigo evening sky",
+          "pale moonlit twilight glow",
+          "muted sunset fading into night",
+          "cool cobalt dusk sky",
+          "dim celestial twilight"
+        ]
+      },
+      {
+        id: "backgroundElement",
+        label: "Background Element",
+        defaultIndex: 0,
+        options: [
+          "cabin window glowing warmly through the trees",
+          "lantern light flickering softly in the distance",
+          "small woodland cottage with warm light in the windows",
+          "faint firelight glowing beyond the forest path",
+          "distant lodge lights shining through snowfall",
+          "glowing cabin nestled deep in the forest",
+          "warm golden light spilling from a hidden cabin",
+          "distant lanterns lighting a quiet forest trail",
+          "secluded mountain cabin illuminated in the snow",
+          "faint hearthlight glowing from a forest shelter"
+        ]
+      },
+      {
+        id: "fashionStyling",
+        label: "Fashion Styling",
+        defaultIndex: 0,
+        options: [
+          "an elegant long wool coat and leather boots",
+          "a flowing winter coat with structured tailoring",
+          "a high fashion velvet winter coat with tall boots",
+          "a luxurious fur-lined coat with dramatic silhouette",
+          "a modern minimalist winter coat and sleek boots",
+          "a long tailored coat with belt and gloves",
+          "a couture winter cloak with layered textures",
+          "a structured editorial winter coat and high boots",
+          "a soft cashmere coat with refined winter styling",
+          "a dramatic high fashion winter coat with flowing lines"
+        ]
+      },
+      {
+        id: "emotionalTone",
+        label: "Emotional Tone",
+        defaultIndex: 0,
+        options: [
+          "calm and reflective",
+          "peaceful and introspective",
+          "quietly powerful and composed",
+          "contemplative and serene",
+          "emotionally grounded and still",
+          "soft and introspective",
+          "reflective and deeply present",
+          "tranquil and emotionally centred",
+          "thoughtful and peaceful",
+          "quietly confident and calm"
+        ]
+      },
+      {
+        id: "animalMood",
+        label: "Animal Mood",
+        defaultIndex: 0,
+        options: [
+          "peaceful and protective",
+          "gentle and watchful",
+          "calm and trusting",
+          "quietly powerful yet relaxed",
+          "protective and nurturing",
+          "serene and companionable",
+          "dignified and still",
+          "guardian-like and reassuring",
+          "calm and loyal",
+          "protective yet gentle"
+        ]
+      },
+      {
+        id: "symbolicTheme",
+        label: "Symbolic Theme",
+        defaultIndex: 0,
+        options: [
+          "rest and hibernation",
+          "quiet strength",
+          "protection and guardianship",
+          "healing and reflection",
+          "winter introspection",
+          "emotional refuge",
+          "resilience through stillness",
+          "sacred companionship",
+          "gentle protection",
+          "peaceful solitude"
+        ]
+      },
+      {
+        id: "photographyStyle",
+        label: "Photography Style",
+        defaultIndex: 0,
+        options: [
+          "cinematic fashion editorial photography",
+          "luxury magazine editorial photography",
+          "high fashion cinematic portrait photography",
+          "dramatic editorial fashion photography",
+          "cinematic storytelling portrait photography",
+          "moody fashion magazine photography",
+          "fine art editorial portrait photography",
+          "luxury winter fashion editorial photography",
+          "cinematic narrative photography",
+          "high end editorial portraiture"
+        ]
+      },
+      {
+        id: "lightingStyle",
+        label: "Lighting Style",
+        defaultIndex: 0,
+        options: [
+          "moody cinematic lighting",
+          "soft diffused twilight lighting",
+          "dramatic editorial contrast lighting",
+          "soft ambient winter lighting",
+          "cinematic rim lighting with soft shadows",
+          "atmospheric twilight glow",
+          "subtle directional dusk lighting",
+          "cinematic low light portrait lighting",
+          "gentle moonlit glow",
+          "dramatic winter twilight lighting"
+        ]
+      },
+      {
+        id: "cameraLensDepth",
+        label: "Camera Lens Depth",
+        defaultIndex: 0,
+        options: [
+          "shallow depth of field",
+          "cinematic portrait depth of field",
+          "soft background bokeh",
+          "dramatic lens compression",
+          "editorial fashion depth of field",
+          "wide aperture portrait focus",
+          "soft foreground and background blur",
+          "cinematic focal isolation",
+          "professional fashion lens depth",
+          "shallow focus with atmospheric blur"
+        ]
+      },
+      {
+        id: "atmosphericEffects",
+        label: "Atmospheric Effects",
+        defaultIndex: 0,
+        options: [
+          "soft atmospheric fog",
+          "delicate mist",
+          "glowing twilight haze",
+          "cinematic winter mist",
+          "drifting snow fog catching the light",
+          "subtle frost haze",
+          "atmospheric winter glow",
+          "cinematic cold mist rising from the ground",
+          "soft magical frost haze",
+          "gentle winter fog"
+        ]
+      },
+      {
+        id: "filmTextureStyle",
+        label: "Film Texture Style",
+        defaultIndex: 0,
+        options: [
+          "film photography aesthetic",
+          "analog film photography texture",
+          "cinematic film grain aesthetic",
+          "ultra detailed editorial film look",
+          "professional fashion film texture",
+          "classic 35mm film aesthetic",
+          "high end cinematic film grain",
+          "luxury magazine film finish",
+          "ultra detailed cinematic realism",
+          "timeless film photography texture"
+        ]
+      }
+    ];
+
+    const state = {};
+    const controlsContainer = document.getElementById("controlsContainer");
+    const promptOutput = document.getElementById("promptOutput");
+    const copyFeedback = document.getElementById("copyFeedback");
+
+    function escapeHtml(str) {
+      return str
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function setFeedback(message) {
+      copyFeedback.textContent = message;
+      window.clearTimeout(setFeedback._timer);
+      setFeedback._timer = window.setTimeout(() => {
+        copyFeedback.textContent = "";
+      }, 2200);
+    }
+
+    function getRandomIndex(max, excludeIndex = null) {
+      if (max <= 1) return 0;
+      let index;
+      do {
+        index = Math.floor(Math.random() * max);
+      } while (index === excludeIndex);
+      return index;
+    }
+
+    function buildControls() {
+      controlsContainer.innerHTML = "";
+
+      variables.forEach((variable) => {
+        state[variable.id] = variable.defaultIndex;
+
+        const card = document.createElement("div");
+        card.className = "control-card";
+
+        const label = document.createElement("label");
+        label.className = "control-label";
+        label.setAttribute("for", variable.id);
+        label.textContent = variable.label;
+
+        const row = document.createElement("div");
+        row.className = "control-row";
+
+        const select = document.createElement("select");
+        select.id = variable.id;
+
+        variable.options.forEach((option, index) => {
+          const opt = document.createElement("option");
+          opt.value = index;
+          opt.textContent = option;
+          if (index === variable.defaultIndex) {
+            opt.selected = true;
+          }
+          select.appendChild(opt);
+        });
+
+        select.addEventListener("change", () => {
+          state[variable.id] = Number(select.value);
+          updatePrompt();
+        });
+
+        const randomBtn = document.createElement("button");
+        randomBtn.className = "btn btn-accent btn-small";
+        randomBtn.type = "button";
+        randomBtn.textContent = "Randomise";
+        randomBtn.addEventListener("click", () => {
+          const currentIndex = Number(select.value);
+          const nextIndex = getRandomIndex(variable.options.length, currentIndex);
+          select.value = nextIndex;
+          state[variable.id] = nextIndex;
+          updatePrompt();
+        });
+
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "btn btn-light btn-small";
+        copyBtn.type = "button";
+        copyBtn.textContent = "Copy";
+        copyBtn.addEventListener("click", async () => {
+          const selectedText = variable.options[Number(select.value)];
+          await copyText(selectedText, `${variable.label} copied`);
+        });
+
+        const resetBtn = document.createElement("button");
+        resetBtn.className = "btn btn-primary btn-small";
+        resetBtn.type = "button";
+        resetBtn.textContent = "Reset";
+        resetBtn.addEventListener("click", () => {
+          select.value = variable.defaultIndex;
+          state[variable.id] = variable.defaultIndex;
+          updatePrompt();
+        });
+
+        row.appendChild(select);
+        row.appendChild(randomBtn);
+        row.appendChild(copyBtn);
+        row.appendChild(resetBtn);
+
+        card.appendChild(label);
+        card.appendChild(row);
+
+        controlsContainer.appendChild(card);
+      });
+    }
+
+    function getValue(id) {
+      const variable = variables.find(v => v.id === id);
+      return variable.options[state[id]];
+    }
+
+    function buildPrompt() {
+      return `Cinematic editorial scene of a ${getValue("subjectDescription")} gently embracing a ${getValue("animalCompanion")} in a ${getValue("environmentSetting")}, ${getValue("weatherAtmosphere")} falling softly around them, the sky glowing with ${getValue("timeOfDayLighting")}, distant ${getValue("backgroundElement")} casting a subtle warm glow through the landscape. The subject is wearing ${getValue("fashionStyling")}, their expression ${getValue("emotionalTone")}, while the animal appears ${getValue("animalMood")}, symbolising ${getValue("symbolicTheme")}. Captured as ${getValue("photographyStyle")}, with ${getValue("lightingStyle")}, ${getValue("cameraLensDepth")}, and ${getValue("atmosphericEffects")}, ultra detailed with a ${getValue("filmTextureStyle")}.`;
+    }
+
+    function updatePrompt() {
+      promptOutput.textContent = buildPrompt();
+    }
+
+    async function copyText(text, successMessage = "Copied") {
+      try {
+        await navigator.clipboard.writeText(text);
+        setFeedback(successMessage);
+      } catch (error) {
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textArea);
+        setFeedback(successMessage);
+      }
+    }
+
+    function randomiseAll() {
+      variables.forEach((variable) => {
+        const select = document.getElementById(variable.id);
+        const nextIndex = getRandomIndex(variable.options.length, Number(select.value));
+        select.value = nextIndex;
+        state[variable.id] = nextIndex;
+      });
+      updatePrompt();
+    }
+
+    function resetAll() {
+      variables.forEach((variable) => {
+        const select = document.getElementById(variable.id);
+        select.value = variable.defaultIndex;
+        state[variable.id] = variable.defaultIndex;
+      });
+      updatePrompt();
+    }
+
+    document.getElementById("copyPromptBtn").addEventListener("click", () => {
+      copyText(buildPrompt(), "Full prompt copied");
+    });
+
+    document.getElementById("copyPromptTopBtn").addEventListener("click", () => {
+      copyText(buildPrompt(), "Full prompt copied");
+    });
+
+    document.getElementById("randomiseAllBtn").addEventListener("click", randomiseAll);
+    document.getElementById("randomisePromptBtn").addEventListener("click", randomiseAll);
+
+    document.getElementById("resetAllBtn").addEventListener("click", resetAll);
+    document.getElementById("resetPromptBtn").addEventListener("click", resetAll);
+
+    buildControls();
+    updatePrompt();
+  </script>
+</body>
+</html>
